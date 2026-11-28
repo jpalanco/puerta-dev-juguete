@@ -94,7 +94,8 @@ def probar(c: dict, app_dir: Path) -> dict:
     cruza = [f["host"] for f in filas if f["marcador"] and not f["control"]]
     return {"candidato": c["id"], "tipo": c["tipo"], "fichero": c["fichero"], "linea": c["linea"],
             "ruta": ruta, "parametro": c["parametro"], "puerto_senuelo": puerto_senuelo, "puerto_app": puerto_app,
-            "resultado": "demostrado" if cruza else "no-demostrado", "formas": cruza, "filas": filas}
+            "resultado": "demostrado" if cruza else "no-demostrado", "formas": cruza, "filas": filas,
+            "motivo": "" if cruza else "probado: ninguna de las formas trajo el marcador"}
 
 
 def transcripcion(p: dict) -> str:
