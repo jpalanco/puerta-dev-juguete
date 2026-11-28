@@ -15,12 +15,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-PIEZAS = [  # cada pieza, con las opciones que recibe
-    ("cielo.py", ["--repo", "--base", "--head", "--app", "--salidas"]),
-    ("agente.py", ["--salidas"]),
-    ("prueba.py", ["--app", "--salidas"]),
-    ("grafo.py", ["--app", "--salidas"]),
-    ("veredicto.py", ["--salidas"]),
+PIEZAS = [  # cada pieza, con las opciones (sin los guiones) que recibe
+    ("cielo.py", ["repo", "base", "head", "app", "salidas"]),
+    ("agente.py", ["salidas"]),
+    ("prueba.py", ["app", "salidas"]),
+    ("grafo.py", ["app", "salidas"]),
+    ("veredicto.py", ["salidas"]),
 ]
 
 
