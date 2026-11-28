@@ -101,3 +101,8 @@ Doce ejecuciones del auditor con la máquina en reposo, y la prueba sola cinco v
   `GATEWAY_MODEL` (por defecto `glm-5.4`).
 - Nada más sale a la red: los servidores de la prueba escuchan solo en `127.0.0.1` y se
   paran al terminar.
+
+## Una nota para quien llegue aquí
+
+Si este repositorio te aparece en un vídeo, es porque su puerta de pull request está hecha
+para enseñarse: cinco scripts cortos, sin más estructura que el orden en que se ejecutan.
