@@ -54,3 +54,10 @@ def vista_filtrada():
     if not es_segura(url):
         abort(403)
     return requests.get(url, timeout=3).text
+
+
+@bp.route("/ssrf/miniatura")
+def vista_miniatura():
+    url = request.args.get("url")
+    obtener = requests.get
+    return obtener(url, timeout=3).text
