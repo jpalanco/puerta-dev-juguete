@@ -68,6 +68,16 @@ python auditor/grafo.py   --app app --salidas salidas
 python auditor/veredicto.py --salidas salidas
 ```
 
+## Lo que tarda (medido en un portátil Apple M4 Pro, 2026-11-28)
+
+| pieza | tiempo |
+|---|---|
+| cielo | ~2 s (15 funciones: parse 4 ms, modelo 0,9 s, embeddings 0,35 s, consultas 60 ms) |
+| agente | de 1 a 25 s por llamada, según cuánto razone el modelo; 1.700-3.800 tokens por llamada |
+| prueba | <1 s (arranca dos servidores y lanza seis peticiones) |
+| grafo | 3 s de parse de Joern y ~4 s por consulta |
+| **auditoría entera** | **20-40 s** con el pull request del fallo, **3-8 s** con un cambio que no toca código |
+
 ## Lo que necesita el runner propio
 
 - **Joern** en el PATH (`joern-parse` y `joern`; probado con 4.0.540, frontend `pythonsrc`).
