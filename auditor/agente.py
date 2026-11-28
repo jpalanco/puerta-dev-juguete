@@ -33,7 +33,8 @@ que pasan por líneas del diff; lo que ya estaba y el diff no toca, no.
 
 Un candidato es una acusación, no un veredicto: si el fallo depende de una función cuyo código
 no está en el contexto (un filtro, por ejemplo), propón el candidato igual; luego lo desmiente
-el validador y lo decide la prueba.
+el validador y lo decide la prueba. Un candidato por fallo: no repitas la misma ruta con otra
+forma de explotarlo.
 
 Responde SOLO con un JSON: {"candidatos": [...]} con cinco como máximo. Cada candidato:
 {"tipo": "CWE-918", "fichero": "ssrf.py", "linea": 61, "descripcion": "...", "source": "...",
@@ -118,14 +119,19 @@ def main() -> None:
     # ── (a) el cazador ────────────────────────────────────────────────────
     cazado = preguntar([{"role": "system", "content": CAZADOR}, {"role": "user", "content": contexto}],
                        "cazador", args.salidas)
-    candidatos = []
-    for i, c in enumerate(cazado.get("candidatos", [])[:5], start=1):
-        candidatos.append({
-            "id": i, "tipo": str(c.get("tipo", "")).upper(),
+    candidatos, vistos = [], set()
+    for c in cazado.get("candidatos", [])[:5]:
+        nuevo = {
+            "id": len(candidatos) + 1, "tipo": str(c.get("tipo", "")).upper(),
             "fichero": str(c.get("fichero", "")).split("/")[-1],  # el nombre, sin la carpeta
             "linea": int(c.get("linea") or 0), "descripcion": c.get("descripcion", ""),
             "source": c.get("source", ""), "sink": c.get("sink", ""),
-            "ruta": c.get("ruta"), "parametro": c.get("parametro"), "confirmado": False, "motivo": ""})
+            "ruta": c.get("ruta"), "parametro": c.get("parametro"), "confirmado": False, "motivo": ""}
+        huella = (nuevo["tipo"], nuevo["ruta"], nuevo["parametro"])
+        if huella in vistos:
+            continue  # el mismo fallo en la misma ruta cuenta una vez
+        vistos.add(huella)
+        candidatos.append(nuevo)
 
     # ── (b) el validador: una llamada nueva por candidato ─────────────────
     for c in candidatos:
