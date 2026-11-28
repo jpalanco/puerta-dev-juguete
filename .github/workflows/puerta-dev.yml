@@ -1,0 +1,46 @@
+# puerta-dev · el auditor corre cuando alguien abre un pull request hacia dev.
+# El check que ve GitHub es «puerta-dev / auditar»: con un fallo demostrado sale con 1 y
+# bloquea el merge si la rama lo exige (Settings → Branches → dev → required status checks).
+name: puerta-dev
+
+on:
+  pull_request:
+    branches: [dev]
+
+jobs:
+  auditar:
+    # el runner es propio: vive en el equipo del autor, donde están Joern y el gateway del modelo
+    runs-on: [self-hosted, puertaDev]
+    timeout-minutes: 20
+
+    steps:
+      - name: Descargar el repositorio con todo el historial (hace falta origin/dev para el diff)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar las piezas del auditor
+        run: pip install -r auditor/requisitos.txt
+
+      - name: Auditar el pull request (cielo → agente → prueba → grafo → veredicto)
+        run: python auditor/puerta.py --base origin/dev --head HEAD --app app --salidas salidas
+        env:
+          GATEWAY_URL: http://localhost:18787/v1
+          GATEWAY_API_KEY: local
+          GATEWAY_MODEL: glm-5.4
+
+      - name: Resumen en la página del pull request
+        if: always()
+        run: cat salidas/resumen.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Subir las salidas del auditor
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: auditor-salidas
+          path: salidas/
