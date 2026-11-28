@@ -72,11 +72,11 @@ def probar(c: dict, app_dir: Path) -> dict:
     """Lanza las peticiones de un candidato y devuelve el resultado con sus filas."""
     ruta = "/" + str(c["ruta"]).split("?")[0].lstrip("/")
     puerto_senuelo, puerto_app = puerto_libre(), puerto_libre()
+    servidor, filas = None, []
     senuelo = HTTPServer(("127.0.0.1", puerto_senuelo), Senuelo)
     threading.Thread(target=senuelo.serve_forever, daemon=True).start()
-    servidor = arrancar_app(app_dir, puerto_app)
-    filas = []
     try:
+        servidor = arrancar_app(app_dir, puerto_app)
         for host in CONTROLES + FORMAS:
             objetivo = f"http://{host}:{puerto_senuelo}/admin"
             fila = {"host": host, "control": host in CONTROLES, "objetivo": objetivo}
@@ -86,11 +86,11 @@ def probar(c: dict, app_dir: Path) -> dict:
                 r = requests.get(f"http://127.0.0.1:{puerto_app}{ruta}", params={c["parametro"]: objetivo}, timeout=10)
                 fila |= {"http": r.status_code, "bytes": len(r.content), "marcador": MARCADOR in r.text}
             filas.append(fila)
-    finally:
-        servidor.shutdown()
-        servidor.server_close()
-        senuelo.shutdown()
-        senuelo.server_close()
+    finally:  # los dos servidores se paran siempre, también si la app no arranca
+        for s in (servidor, senuelo):
+            if s is not None:
+                s.shutdown()
+                s.server_close()
     cruza = [f["host"] for f in filas if f["marcador"] and not f["control"]]
     return {"candidato": c["id"], "tipo": c["tipo"], "fichero": c["fichero"], "linea": c["linea"],
             "ruta": ruta, "parametro": c["parametro"], "puerto_senuelo": puerto_senuelo, "puerto_app": puerto_app,
