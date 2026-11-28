@@ -61,7 +61,7 @@ def main() -> None:
     t = cielo.get("tiempos", {})
     lineas += ["", f"cielo: {cielo.get('funciones', 0)} funciones, {len(cielo.get('tocadas', []))} tocadas, "
                f"{t.get('total_s', 0)} s · agente: {len(uso)} llamadas, {tokens} tokens, {segundos:.0f} s · "
-               f"prueba: {len(pruebas)} candidato(s) · grafo: {len(caminos)} camino(s)"]
+               f"prueba: {len(pruebas)} candidato(s) · grafo: {sum(1 for c in caminos.values() if c['camino'])} camino(s)"]
     (s / "resumen.md").write_text("\n".join(lineas) + "\n", encoding="utf-8")
     print("\n".join(lineas))
     raise SystemExit(1 if demostrados else 0)
