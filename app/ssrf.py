@@ -54,3 +54,9 @@ def vista_filtrada():
     if not es_segura(url):
         abort(403)
     return requests.get(url, timeout=3).text
+
+
+@bp.route("/ssrf/preview")
+def vista_preview():
+    url = request.args.get("url")
+    return traer(url)
