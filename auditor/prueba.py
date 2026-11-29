@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Prueba · la prueba decide.
 
-Por cada candidato confirmado de tipo SSRF (CWE-918) con ruta y parámetro:
-arranca la app y un servicio señuelo en 127.0.0.1, prueba primero los
-controles (localhost, 127.0.0.1) y después las formas que cruzan el filtro.
-El fallo queda demostrado si alguna forma trae el marcador del señuelo.
-Los demás candidatos quedan «sin prueba»: sin prueba, no hay hallazgo.
+Por cada candidato de tipo SSRF (CWE-918) con ruta y parámetro, lo confirme o
+no el validador (su opinión no impide la prueba): arranca la app y un servicio
+señuelo en 127.0.0.1, prueba primero los controles (localhost, 127.0.0.1) y
+después las formas que cruzan el filtro. El fallo queda demostrado si alguna
+forma trae el marcador del señuelo. Los demás candidatos quedan «sin prueba»:
+sin prueba, no hay hallazgo.
 
     python auditor/prueba.py --app app --salidas salidas
 """
@@ -130,8 +131,8 @@ def main() -> None:
     candidatos = json.loads((args.salidas / "candidatos.json").read_text(encoding="utf-8"))
     pruebas, texto = [], []
     for c in candidatos:
-        if not c["confirmado"]:
-            continue  # el validador lo desmintió: no hay nada que probar
+        # se prueba todo candidato que se pueda probar: que el validador lo haya
+        # desmentido no lo libra de la prueba (el validador también es un modelo)
         if es_ssrf(c["tipo"]) and c.get("ruta") and c.get("parametro"):
             pruebas.append(probar(c, args.app))
             texto.append(transcripcion(pruebas[-1]))
@@ -140,10 +141,10 @@ def main() -> None:
                             "resultado": "sin-prueba", "motivo": "no es un SSRF con ruta y parámetro: no hay prueba para él"})
     (args.salidas / "prueba.json").write_text(json.dumps(pruebas, ensure_ascii=False, indent=2) + "\n")
     (args.salidas / "prueba.txt").write_text(("\n\n".join(texto) + "\n") if texto else
-                                             "Sin candidatos confirmados que probar.\n")
+                                             "Ningún candidato con ruta y parámetro que probar.\n")
     print("\n\n".join(texto) if texto else "prueba: nada que probar")
     demostrados = [p for p in pruebas if p["resultado"] == "demostrado"]
-    print(f"\nprueba: {len(demostrados)} demostrados · {len(pruebas)} probados")
+    print(f"\nprueba: {len(demostrados)} demostrados · {len(texto)} probados")
 
 
 if __name__ == "__main__":
