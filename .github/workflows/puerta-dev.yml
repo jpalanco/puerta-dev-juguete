@@ -19,23 +19,20 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Python 3.12
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Instalar las piezas del auditor
-        run: pip install -r auditor/requisitos.txt
+      - name: Entorno de Python 3.12 con las piezas del auditor
+        run: |
+          python3.12 -m venv .venv
+          .venv/bin/pip install -r auditor/requisitos.txt
 
       - name: Auditar el pull request (cielo → agente → prueba → grafo → veredicto)
-        run: python auditor/puerta.py --base origin/dev --head HEAD --app app --salidas salidas
+        run: .venv/bin/python auditor/puerta.py --base origin/dev --head HEAD --app app --salidas salidas
         env:
           GATEWAY_URL: http://localhost:18787/v1
           GATEWAY_API_KEY: local
           GATEWAY_MODEL: glm-5.4
 
       - name: Resumen en la página del pull request
-        if: always()
+        if: always() && hashFiles('salidas/resumen.md') != ''
         run: cat salidas/resumen.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Subir las salidas del auditor
