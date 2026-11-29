@@ -29,6 +29,11 @@ CONTROLES = ["localhost", "127.0.0.1"]              # el filtro debería cortarl
 FORMAS = ["2130706433", "0x7f000001", "127.1", "LOCALHOST"]  # la misma dirección, escrita de otra forma
 
 
+def es_ssrf(tipo: str) -> bool:  # el modelo puede nombrarlo por el CWE o por su nombre
+    tipo = tipo.upper()
+    return "CWE-918" in tipo or "SSRF" in tipo
+
+
 def puerto_libre() -> int:
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
@@ -127,7 +132,7 @@ def main() -> None:
     for c in candidatos:
         if not c["confirmado"]:
             continue  # el validador lo desmintió: no hay nada que probar
-        if "CWE-918" in c["tipo"] and c.get("ruta") and c.get("parametro"):
+        if es_ssrf(c["tipo"]) and c.get("ruta") and c.get("parametro"):
             pruebas.append(probar(c, args.app))
             texto.append(transcripcion(pruebas[-1]))
         else:

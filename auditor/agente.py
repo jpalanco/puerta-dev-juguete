@@ -37,8 +37,9 @@ el validador y lo decide la prueba. Un candidato por fallo: no repitas la misma 
 forma de explotarlo.
 
 Responde SOLO con un JSON: {"candidatos": [...]} con cinco como máximo. Cada candidato:
-{"tipo": "CWE-918", "fichero": "ssrf.py", "linea": 61, "descripcion": "...", "source": "...",
-"sink": "...", "ruta": "/ssrf/preview", "parametro": "url"}
+{"tipo": "<el CWE, como CWE-NNN>", "fichero": "<nombre del fichero>", "linea": <número de línea>,
+"descripcion": "<qué falla y por qué>", "source": "<dónde entra el dato del usuario>",
+"sink": "<dónde se usa de forma peligrosa>", "ruta": "<ruta HTTP>" o null, "parametro": "<nombre>" o null}
 - linea: la del source, donde entra el dato del usuario, según los números de línea del contexto.
 - ruta y parametro: solo si se puede probar con una petición HTTP a la app; si no, null.
 Si el diff no toca código o no hay fallo, responde {"candidatos": []}."""
