@@ -40,10 +40,10 @@ también es un modelo.
 
 `.github/workflows/puerta-dev.yml` se dispara en `pull_request` hacia `dev` y lanza un job
 `auditar` en un runner propio (`runs-on: [self-hosted, puertaDev]`): descarga el repositorio
-con todo el historial, instala `auditor/requisitos.txt`, ejecuta `puerta.py`, pega el
-resumen en la página del pull request y sube `salidas/` como artefacto. El check que ve
-GitHub es **`puerta-dev / auditar`**; marcado como obligatorio en la protección de la rama
-`dev`, un código 1 deja el merge bloqueado.
+con todo el historial, crea un entorno con las piezas de `auditor/`, ejecuta `puerta.py` y
+pega en la página de la ejecución el veredicto, la transcripción de la prueba y el camino que
+encuentra el grafo. El check que ve GitHub es **`puerta-dev / auditar`**; marcado como
+obligatorio en la protección de la rama `dev`, un código 1 deja el merge bloqueado.
 
 **Un runner propio en un repositorio público es una mala idea fuera de un juguete.** Lo
 dice la documentación de GitHub: «self-hosted runners should almost never be used for

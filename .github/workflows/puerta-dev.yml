@@ -33,11 +33,19 @@ jobs:
 
       - name: Resumen en la página del pull request
         if: always() && hashFiles('salidas/resumen.md') != ''
-        run: cat salidas/resumen.md >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Subir las salidas del auditor
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: auditor-salidas
-          path: salidas/
+        run: |
+          {
+            cat salidas/resumen.md
+            echo
+            echo '### La prueba'
+            echo
+            echo '```'
+            cat salidas/prueba.txt
+            echo '```'
+            echo
+            echo '### El camino, según el grafo'
+            echo
+            echo '```'
+            cat salidas/grafo.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
