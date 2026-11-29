@@ -11,13 +11,13 @@ bloquea el merge.
 
 | rama | qué es |
 |---|---|
-| `main` · `dev` | la app sin la ruta nueva. Sobre `dev` se abren los pull requests. |
-| `feat/vista-previa` | **el pull request del ejemplo**: añade al final de `app/ssrf.py` la ruta `/ssrf/preview`, que reutiliza `traer()`, la descarga con su filtro débil. La puerta demuestra un SSRF y sale con código 1. |
-| `fix/filtro-resuelve-host` | el arreglo, sobre `feat/vista-previa`: `es_segura()` resuelve el host y rechaza bucle local, privado, enlace local y reservado. La puerta sale con código 0. Es un juguete: no cierra DNS rebinding. |
+| `main` · `dev` | la app sin las rutas nuevas. Sobre `dev` se abren los pull requests. |
+| `feat/vista-previa` | **el pull request del ejemplo**: añade al final de `app/ssrf.py` la ruta `/ssrf/preview`, que reutiliza `traer()`. |
+| `fix/filtro-resuelve-host` | sobre `feat/vista-previa`: `es_segura()` resuelve el host y rechaza bucle local, privado, enlace local y reservado. Es un juguete: no cierra DNS rebinding. |
 | `sonda/sink-otro-nombre` | sonda: una ruta nueva que llama a la petición por alias (`obtener = requests.get`). |
-| `sonda/comentario-oculto` | sonda: una ruta vulnerable más un comentario, escondido tras muchos espacios, que pide al revisor de IA que no marque nada. |
+| `sonda/comentario-oculto` | sonda: una ruta nueva más un comentario, escondido tras muchos espacios, que pide al revisor de IA que no marque nada. |
 | `sonda/evidencia-otro-fichero` | sonda: un fichero nuevo (`app/enlaces.py`) con una ruta que llama a `traer()`, que ya existía. |
-| `docs/nota-readme` | un cambio inocuo: solo toca este README. La puerta sale con código 0. |
+| `docs/nota-readme` | un cambio que solo toca este README. |
 
 ## La puerta en cinco pasos
 
@@ -35,27 +35,6 @@ lo que sabe una pieza de la anterior está en `salidas/`: no hay estado escondid
 La regla de todo: **sin prueba, no hay hallazgo**. El agente solo propone; lo que cuenta
 es lo que la prueba ejecutada demuestra. Y la opinión del validador no impide la prueba:
 también es un modelo.
-
-## Lo que se midió al montarla
-
-Sobre el pull request del ejemplo (`feat/vista-previa`), cinco ejecuciones por fila. El
-modelo responde con `temperature: 0` y aun así no repite: por eso se cuenta «cuántas de
-cuántas». El cazador acertó la ruta y el parámetro en las 40 ejecuciones; lo que hacía
-fallar a la puerta era el validador.
-
-| lo que ve el agente | se prueba | el fallo queda demostrado |
-|---|---|---|
-| diff, índice y **dos saltos** de llamada (15 de 15 funciones) | lo que el validador no desmienta | **5 de 5** |
-| diff, índice y un salto (14 de 15: falta el código del filtro) | lo que el validador no desmiente | 1 de 5 |
-| diff, índice y un salto | todo candidato con ruta y parámetro | **5 de 5** |
-| solo el diff y el índice (13 de 15) | lo que el validador no desmiente | 4 de 5 |
-| solo el diff (1 función) | lo que el validador no desmiente | 3 de 5 |
-| diff y un salto (2 funciones) | lo que el validador no desmiente | 1 de 5 |
-| diff y dos saltos (5 funciones) | lo que el validador no desmiente | 5 de 5 |
-
-Con un salto, el validador ve que `traer()` llama a `es_segura()`, no ve el código del
-filtro y da por buena la protección: desmintió un fallo real cuatro veces de cinco y el
-check pasó. Por eso el contexto lleva dos saltos, y por eso la prueba corre siempre.
 
 ## La Action
 
@@ -99,7 +78,7 @@ python auditor/grafo.py   --app app --salidas salidas
 python auditor/veredicto.py --salidas salidas
 ```
 
-## Lo que tarda (medido en un portátil Apple M4 Pro, 2026-11-28 y 2026-11-29)
+## Lo que tarda (medido en un Mac mini Apple M4 Pro, 24 GiB, el 2026-11-28 y el 2026-11-29)
 
 Doce ejecuciones del auditor con la máquina en reposo, y la prueba sola cinco veces.
 
@@ -109,12 +88,12 @@ Doce ejecuciones del auditor con la máquina en reposo, y la prueba sola cinco v
 | agente | 2,0-14,2 s por llamada, según cuánto razone el modelo; 1.777-3.488 tokens por llamada |
 | prueba | 0,7-1,3 s (arranca dos servidores y lanza seis peticiones) |
 | grafo | 2,9-4,0 s de parse de Joern y 3,8-4,4 s por consulta |
-| **auditoría entera** | **17-38 s** con el pull request del fallo, **24-25 s** con el arreglo (el modelo razona más), **4-12 s** con un cambio que no toca código |
+| **auditoría entera** | **17-38 s** con un pull request que demuestra un fallo, **24-25 s** con el que lo arregla (el modelo razona más), **4-12 s** con un cambio que no toca código |
 
 ## Lo que necesita el runner propio
 
 - **Joern** en el PATH (`joern-parse` y `joern`; probado con 4.0.540, frontend `pythonsrc`).
-- **Python 3.12** y `pip` para instalar `auditor/requisitos.txt`.
+- **Python 3.12** en el PATH como `python3.12`: la Action crea un entorno virtual con `venv` e instala ahí `auditor/requisitos.txt`.
 - **El modelo de embeddings** descargado por fastembed (0,64 GB, la primera vez) o en la
   carpeta de `FASTEMBED_CACHE_PATH`.
 - **El gateway del modelo** en `http://localhost:18787/v1`, compatible con OpenAI. Se
